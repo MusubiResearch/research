@@ -1,0 +1,129 @@
+namespace film
+
+fn label(x: u64, y: u64, size: u64, color: str, words: str) -> str {
+    "<text x='$x' y='$y' fill='$color' font-size='$size'>$words</text>"
+}
+
+fn rule(x: u64, y: u64, width: u64, height: u64, color: str) -> str {
+    "<rect x='$x' y='$y' width='$width' height='$height' rx='4' fill='$color'/>"
+}
+
+// Smoothstep in thousandths. Clamp before subtracting or multiplying.
+fn ramp(t: u64, start: u64, duration: u64) -> u64 {
+    if t <= start { return 0 }
+    if t >= start + duration { return 1000 }
+    let z = (t - start) * 1000 / duration
+    z * z * (3000 - 2 * z) / 1000000
+}
+
+fn trace(values: Vec<u64>, count: u64, ink: str) -> str {
+    let pts = ""
+    let x: u64 = 0
+    let y: u64 = 0
+    for i in 0..count {
+        x = 164 + i * 17
+        y = 528 - (values[i] - values[0]) / 8
+        pts.push("$x,$y ")
+    }
+    "<polyline points='$pts' stroke='$ink' fill='none' stroke-width='5' stroke-linejoin='round'/><circle cx='$x' cy='$y' r='8' fill='$ink'/>"
+}
+
+fn frame(f: u64, a: Vec<u64>, b: Vec<u64>) -> str {
+    let k = f / 192
+    let t = f % 192
+    let red = "#ff775e"
+    let blue = "#8ccaff"
+    let white = "#faf7f1"
+    let soft = "#b6bfd9"
+    let s = "<svg xmlns='http://www.w3.org/2000/svg' width='1280' height='720' font-family='Liberation Sans' font-weight='bold'><rect width='1280' height='720' fill='#10132B'/><!--mark-->"
+    s.push(label(135,79,27,white,"Musubi Research"))
+    s.push(label(950,78,21,soft,"BLOOD    /    0${k+1}    OF    06"))
+    s.push(rule(80,111,1120,2,"#363c58"))
+    let rise = 32 - ramp(t,0,17) * 32 / 1000
+    let opacity = ramp(t,0,12) - ramp(t,178,14)
+    s.push("<g transform='translate(0 $rise)' opacity='${opacity / 1000}.${(opacity % 1000) / 100}'>")
+    if k == 0 {
+        s.push(label(80,200,25,red,"FIELD NOTES     /     01 JAN 2027"))
+        s.push(label(76,317,84,white,"One hour in Blood"))
+        s.push(label(80,385,35,soft,"Two Linux systems. The same workload."))
+        for i in 0..60 {
+            let h = 14 + (i % 4) * 12
+            let color = if i * 1000 < ramp(t,8,152) * 60 { if i % 2 == 0 { red } else { blue } } else { "#333957" }
+            s.push(rule(80+i*19,530-h,9,2*h,color))
+        }
+        s.push(label(80,628,27,white,"What stays in memory when the work stops?"))
+    } else if k == 1 {
+        s.push(label(80,202,54,white,"Work for 40 seconds. Rest for 20."))
+        s.push(label(80,263,29,soft,"Two workers on two cores per system. Repeat for 60 minutes."))
+        for i in 0..6 {
+            let x = 80+i*188
+            let color = if i >= 4 { "#535c7b" } else if i % 2 == 0 { red } else { blue }
+            s.push(rule(x,348,174*ramp(t,10+i*12,22)/1000,96,color))
+            s.push(label(x,486,23,white,if i >= 4 { "Rest" } else if i % 2 == 0 { "4,096" } else { "262,144" }))
+        }
+        s.push(label(80,575,28,soft,"Integers per call in each 10-second window."))
+        s.push(label(80,618,28,soft,"The starting size flips each minute. We sample after rest."))
+    } else if k == 2 {
+        s.push(label(80,195,40,soft,"Batches with the expected result"))
+        s.push(label(72,350,146,white,"625,911"))
+        s.push(label(80,447,29,red,"System A"))
+        s.push(label(80,525,29,blue,"System B"))
+        s.push(rule(260,420,655*ramp(t,5,65)/1000,30,red))
+        s.push(rule(260,498,617*ramp(t,12,65)/1000,30,blue))
+        s.push(label(955,447,32,white,"322,349"))
+        s.push(label(955,525,32,white,"303,562"))
+        s.push(label(80,625,28,soft,"All sums matched. No pending traps."))
+    } else if k == 3 {
+        s.push(label(80,188,48,white,"Idle memory changed at minute 43"))
+        s.push(label(80,231,23,soft,"Change from first rest   /   KiB"))
+        for j in 0..4 {
+            s.push(rule(164,528-j*90,1004,2,"#363c58"))
+            s.push(label(75,536-j*90,21,soft,"${j*720}"))
+        }
+        let count = 1 + 59*ramp(t,3,133)/1000
+        s.push(trace(a,count,red))
+        s.push(trace(b,count,blue))
+        if count >= 43 { s.push(label(810,325,23,red,"43")) }
+        s.push(label(155,568,21,soft,"1"))
+        s.push(label(610,568,21,soft,"Minute"))
+        s.push(label(1140,568,21,soft,"60"))
+        s.push(label(80,631,28,red,"System A   +2,276 KiB"))
+        s.push(label(690,631,28,blue,"System B   +28 KiB"))
+    } else if k == 4 {
+        s.push(label(80,198,50,white,"What did the allocator hold on to?"))
+        s.push(label(80,257,27,soft,"System A   /   idle memory above the first reading"))
+        s.push(label(80,354,28,white,"Before trim"))
+        s.push(rule(302,326,672,30,red))
+        s.push(label(1000,354,28,red,"2,276 KiB"))
+        s.push(label(80,438,28,white,"After trim"))
+        s.push(rule(302,410,672-637*ramp(t,22,69)/1000,30,blue))
+        s.push(label(1000,438,28,blue,"120 KiB"))
+        s.push(label(80,554,36,white,"One trim released 2,156 KiB."))
+        s.push(label(80,610,26,soft,"The process included Python. A slower leak is still possible."))
+    } else {
+        s.push(label(80,201,24,red,"ENGINEERING NOTES     /     BLOOD 0.0.28"))
+        s.push(label(80,295,60,white,"Give workers room to run."))
+        s.push(label(80,378,31,soft,"Restricting four workers from four cores to two slowed"))
+        s.push(label(80,423,31,soft,"all 32 comparisons in a separate contention test."))
+        s.push(rule(80,490,1080*ramp(t,12,86)/1000,3,red))
+        s.push(label(80,565,34,white,"Read the data and the methods"))
+        s.push(label(80,619,29,blue,"github.com/MusubiResearch/research"))
+    }
+    s.push("</g>")
+    s.push(rule(80,675,1120,4,"#363c58"))
+    s.push(rule(80,675,1120*(f+1)/1152,4,red))
+    s.push("</svg>\n")
+    s
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let a: Vec<u64> = [26512, 26516, 26520, 26524, 26524, 26524, 26524, 26524, 26524, 26524, 26524, 26524, 26524, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26532, 26532, 26532, 28800, 28800, 28800, 28800, 28800, 28788, 28788, 28788, 28788, 28788, 28788, 28788, 28788, 28788, 28788, 28788, 28788, 28788]
+    let b: Vec<u64> = [26872, 26880, 26884, 26888, 26892, 26892, 26892, 26892, 26892, 26896, 26896, 26896, 26896, 26896, 26896, 26896, 26896, 26896, 26896, 26896, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900]
+    for f in 0..1152 { std.sys.Stdio.write_out(frame(f,a,b))? }
+}
+
+test "clamped animation" {
+    assert ramp(0,10,20) == 0
+    assert ramp(20,10,20) == 500
+    assert ramp(40,10,20) == 1000
+}
