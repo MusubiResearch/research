@@ -1,0 +1,24 @@
+0.2	At minute forty-three,
+1.6	one computer did something weird.
+4.0	Its memory usage jumped.
+6.0	And it stayed up.
+7.9	So, did we find a leak?
+10.5	We ran the same program,
+12.3	written in Blood, on two machines.
+15.0	Forty seconds of work.
+17.0	Twenty seconds of rest.
+18.7	For an hour.
+20.0	Both got every answer right.
+22.2	But look at that red line.
+24.3	Imagine a restaurant.
+26.0	Dinner’s over,
+27.0	but the tables are still reserved.
+29.1	Your computer can hold on to
+30.7	memory like that, ready to reuse it.
+33.7	So we asked the allocator
+35.4	to give unused space back.
+37.9	And just like that,
+39.0	almost ninety-five percent
+40.5	of the increase disappeared.
+42.3	A slow leak could still be hiding there.
+45.0	But a jump alone doesn’t prove it.

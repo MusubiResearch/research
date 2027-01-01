@@ -6,7 +6,7 @@ Open research notes, measurements and films from [Musubi Research](https://musub
 
 [![One hour in Blood. Two Linux systems, the same workload.](studies/blood/poster.webp)](studies/blood/blood.mp4)
 
-[Watch the 48-second film](studies/blood/blood.mp4) · [Read the study](studies/blood/README.md) · [Explore 24 projects](studies/blood/ecosystem.md)
+[Watch the 48-second narrated film](studies/blood/blood.mp4) · [Read the study](studies/blood/README.md) · [Explore 24 projects](studies/blood/ecosystem.md)
 
 One machine held on to an extra 2,276 KiB after an hour. A single allocator trim released 2,156 KiB. We looked at what this tells us about memory, what changes when four workers share two cores, and how much of an application Blood can handle.
 

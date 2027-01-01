@@ -28,90 +28,154 @@ fn trace(values: Vec<u64>, count: u64, ink: str) -> str {
     "<polyline points='$pts' stroke='$ink' fill='none' stroke-width='5' stroke-linejoin='round'/><circle cx='$x' cy='$y' r='8' fill='$ink'/>"
 }
 
-fn frame(f: u64, a: Vec<u64>, b: Vec<u64>) -> str {
-    let k = f / 192
-    let t = f % 192
-    let red = "#ff775e"
-    let blue = "#8ccaff"
-    let white = "#faf7f1"
-    let soft = "#b6bfd9"
-    let s = "<svg xmlns='http://www.w3.org/2000/svg' width='1280' height='720' font-family='Liberation Sans' font-weight='bold'><rect width='1280' height='720' fill='#10132B'/><!--mark-->"
-    s.push(label(135,79,27,white,"Musubi Research"))
-    s.push(label(950,78,21,soft,"BLOOD    /    0${k+1}    OF    06"))
-    s.push(rule(80,111,1120,2,"#363c58"))
-    let rise = 32 - ramp(t,0,17) * 32 / 1000
-    let opacity = ramp(t,0,12) - ramp(t,178,14)
-    s.push("<g transform='translate(0 $rise)' opacity='${opacity / 1000}.${(opacity % 1000) / 100}'>")
-    if k == 0 {
-        s.push(label(80,200,25,red,"FIELD NOTES     /     01 JAN 2027"))
-        s.push(label(76,317,84,white,"One hour in Blood"))
-        s.push(label(80,385,35,soft,"Two Linux systems. The same workload."))
-        for i in 0..60 {
-            let h = 14 + (i % 4) * 12
-            let color = if i * 1000 < ramp(t,8,152) * 60 { if i % 2 == 0 { red } else { blue } } else { "#333957" }
-            s.push(rule(80+i*19,530-h,9,2*h,color))
+fn center(y:u64, size:u64, ink:str, words:str) -> str {
+    "<text x='640' y='$y' text-anchor='middle' font-size='$size' fill='$ink'>$words</text>"
+}
+
+fn dot(x:u64,y:u64,r:u64,c:str) -> str {
+    "<circle cx='$x' cy='$y' r='$r' fill='$c'/>"
+}
+
+fn table(mut s:str,x:u64,y:u64,t:u64,i:u64) {
+    let leave = ramp(t,33+i*2,20)
+    let lift = ramp(t,63+i*2,10)
+    let shift = ramp(t,116+i*2,22)
+    let color = if shift>500 { "#fe6959" } else { "#ffc785" }
+    s.push("<g transform='translate($x $y)'>")
+    s.push(dot(0,10,78,"#090c20"))
+    for j in 0..4 {
+        s.push("<g transform='rotate(${j*90})'>")
+        s.push(rule(0,0,1,1,color))
+        s.push("<rect x='-29' y='-103' width='58' height='44' fill='#43648d' rx='13'/>")
+        if leave < 1000 {
+            s.push("<g transform='translate(0 -${leave*400/1000})'>")
+            s.push(dot(0,0,1,color))
+            s.push("<ellipse cy='-85' rx='33' ry='18' fill='#48c9bf'/><circle cy='-84' r='21' fill='#392a47'/></g>")
         }
-        s.push(label(80,628,27,white,"What stays in memory when the work stops?"))
-    } else if k == 1 {
-        s.push(label(80,202,54,white,"Work for 40 seconds. Rest for 20."))
-        s.push(label(80,263,29,soft,"Two workers on two cores per system. Repeat for 60 minutes."))
-        for i in 0..6 {
-            let x = 80+i*188
-            let color = if i >= 4 { "#535c7b" } else if i % 2 == 0 { red } else { blue }
-            s.push(rule(x,348,174*ramp(t,10+i*12,22)/1000,96,color))
-            s.push(label(x,486,23,white,if i >= 4 { "Rest" } else if i % 2 == 0 { "4,096" } else { "262,144" }))
-        }
-        s.push(label(80,575,28,soft,"Integers per call in each 10-second window."))
-        s.push(label(80,618,28,soft,"The starting size flips each minute. We sample after rest."))
-    } else if k == 2 {
-        s.push(label(80,195,40,soft,"Batches with the expected result"))
-        s.push(label(72,350,146,white,"625,911"))
-        s.push(label(80,447,29,red,"System A"))
-        s.push(label(80,525,29,blue,"System B"))
-        s.push(rule(260,420,655*ramp(t,5,65)/1000,30,red))
-        s.push(rule(260,498,617*ramp(t,12,65)/1000,30,blue))
-        s.push(label(955,447,32,white,"322,349"))
-        s.push(label(955,525,32,white,"303,562"))
-        s.push(label(80,625,28,soft,"All sums matched. No pending traps."))
-    } else if k == 3 {
-        s.push(label(80,188,48,white,"Idle memory changed at minute 43"))
-        s.push(label(80,231,23,soft,"Change from first rest   /   KiB"))
+        s.push("</g>")
+    }
+    s.push("<circle r='76' fill='$color'/><circle r='66' stroke='#ffe5b5' fill='none' stroke-width='2'/>")
+    if leave<500 {
         for j in 0..4 {
-            s.push(rule(164,528-j*90,1004,2,"#363c58"))
-            s.push(label(75,536-j*90,21,soft,"${j*720}"))
+            s.push("<g transform='rotate(${j*90})'><circle cy='-43' r='18' fill='white'/><circle cy='-43' r='12' fill='#db6042'/><circle cx='6' cy='-43' r='6' fill='#6ca466'/></g>")
         }
-        let count = 1 + 59*ramp(t,3,133)/1000
-        s.push(trace(a,count,red))
-        s.push(trace(b,count,blue))
-        if count >= 43 { s.push(label(810,325,23,red,"43")) }
-        s.push(label(155,568,21,soft,"1"))
-        s.push(label(610,568,21,soft,"Minute"))
-        s.push(label(1140,568,21,soft,"60"))
-        s.push(label(80,631,28,red,"System A   +2,276 KiB"))
-        s.push(label(690,631,28,blue,"System B   +28 KiB"))
-    } else if k == 4 {
-        s.push(label(80,198,50,white,"What did the allocator hold on to?"))
-        s.push(label(80,257,27,soft,"System A   /   idle memory above the first reading"))
-        s.push(label(80,354,28,white,"Before trim"))
-        s.push(rule(302,326,672,30,red))
-        s.push(label(1000,354,28,red,"2,276 KiB"))
-        s.push(label(80,438,28,white,"After trim"))
-        s.push(rule(302,410,672-637*ramp(t,22,69)/1000,30,blue))
-        s.push(label(1000,438,28,blue,"120 KiB"))
-        s.push(label(80,554,36,white,"One trim released 2,156 KiB."))
-        s.push(label(80,610,26,soft,"The process included Python. A slower leak is still possible."))
+    } else if shift < 1000 {
+        s.push("<g transform='rotate(-9) translate(0 ${32-lift*32/1000})'><rect x='-70' y='-20' rx='6' width='140' height='40' fill='#20203b'/><text text-anchor='middle' y='6' font-size='19' fill='white'>RESERVED</text></g>")
     } else {
-        s.push(label(80,201,24,red,"ENGINEERING NOTES     /     BLOOD 0.0.28"))
-        s.push(label(80,295,60,white,"Give workers room to run."))
-        s.push(label(80,378,31,soft,"Restricting four workers from four cores to two slowed"))
-        s.push(label(80,423,31,soft,"all 32 comparisons in a separate contention test."))
-        s.push(rule(80,490,1080*ramp(t,12,86)/1000,3,red))
-        s.push(label(80,565,34,white,"Read the data and the methods"))
-        s.push(label(80,619,29,blue,"github.com/MusubiResearch/research"))
+        s.push("<rect x='-48' y='-48' width='96' height='96' rx='12' fill='#262946'/><path d='M-23 -16H23M-23 0H23M-23 16H23' stroke='#ff8169' stroke-width='7'/>")
     }
     s.push("</g>")
-    s.push(rule(80,675,1120,4,"#363c58"))
-    s.push(rule(80,675,1120*(f+1)/1152,4,red))
+}
+
+fn frame(f:u64,a:Vec<u64>,b:Vec<u64>) -> str {
+    let red="#ff6957"
+    let blue="#7acbff"
+    let mint="#70e5bc"
+    let white="#fffaf2"
+    let soft="#b0bdda"
+    let s="<svg xmlns='http://www.w3.org/2000/svg' width='1280' height='720' font-family='Liberation Sans' font-weight='bold'><rect width='1280' height='720' fill='#10132B'/>"
+    if f < 110 {
+        let opacity = ramp(f,5,22)-ramp(f,98,12)
+        s.push("<g opacity='${opacity/1000}.${opacity%1000/100}'><!--mark-->")
+        if f>40 { s.push(center(453+22-ramp(f,40,15)*22/1000,40,white,"MUSUBI RESEARCH")) }
+        if f>64 { s.push(center(503,20,soft,"open-source AI agent research")) }
+        s.push("</g>")
+    } else {
+        s.push("<!--badge-->")
+        s.push(label(111,68,22,soft,"MUSUBI RESEARCH     /     BLOOD"))
+        s.push(rule(941,56,260,4,"#31395b"))
+        s.push(rule(941,56,260*f/1152,4,red))
+        if f<192 || (f>=528 && f<583) {
+            let t=if f<192 { f-110 } else { f-528 }
+            let count=if f<192 { 39+21*ramp(t,0,43)/1000 } else { 1+59*ramp(t,0,40)/1000 }
+            s.push(center(157,53,white,if count<43 {"Watch system A"} else {"Minute 43"}))
+            for j in 0..4 {
+                s.push(rule(164,528-j*90,1004,2,"#313956"))
+                s.push(label(76,536-j*90,22,soft,"${j*720}"))
+            }
+            s.push(label(160,222,22,soft,"KiB above first rest"))
+            s.push(trace(b,count,blue))
+            s.push(trace(a,count,red))
+            if count>=43 {
+                s.push(dot(878,245,10,red))
+                s.push("<circle cx='878' cy='245' r='${15+t%22}' fill='none' stroke='$red' stroke-width='3'/>")
+                s.push(label(538,266,34,red,"A    +2,288 KiB"))
+            }
+            s.push(label(160,576,25,blue,"B    Almost flat"))
+            s.push(label(995,576,25,soft,"Minute $count"))
+        } else if f<250 {
+            let t=f-192
+            s.push("<path d='M0 333H500L542 360L583 278L640 434L697 271L740 333H1280' fill='none' stroke='#344166' stroke-width='6'/>")
+            s.push(dot(640,340,140+ramp(t,0,14)*64/1000,red))
+            s.push(center(390,154,white,"?"))
+            s.push(center(591,45,white,"MEMORY LEAK"))
+        } else if f<360 {
+            let t=f-250
+            s.push(center(171,50,white,"Same code. Two machines."))
+            for i in 0..2 {
+                let x=193+i*568
+                let c=if i==0 {red} else {blue}
+                let y=219+370-ramp(t,i*8,18)*370/1000
+                s.push("<g transform='translate($x $y)'>")
+                s.push(rule(110,269,102,57,"#58688b"))
+                s.push(rule(61,319,200,10,c))
+                s.push(rule(0,0,322,275,c))
+                s.push(rule(9,9,304,257,"#191e39"))
+                s.push(label(31,61,29,c,if i==0 {"SYSTEM A"} else {"SYSTEM B"}))
+                for j in 0..6 {
+                    s.push(rule(36+j%3*12,94+j*23,(91+j*51%119)*ramp(t,17+j*5,14)/1000,10,if j%2==0 {soft} else {c}))
+                }
+                s.push("</g>")
+            }
+            s.push(dot(640,352,66,"#2b3153"))
+            s.push(center(364,32,white,".blood"))
+        } else if f<480 {
+            let t=f-360
+            let n=if t<48 {40*ramp(t,0,45)/1000} else {40+20*ramp(t,48,39)/1000}
+            for i in 0..60 {
+                let c=if i>=n {"#333c5f"} else if i<40 {red} else {mint}
+                s.push("<g transform='rotate(${6*i} 640 345)'>")
+                s.push(rule(635,110,10,35,c))
+                s.push("</g>")
+            }
+            s.push(center(346,94,white,if t<48 {"40s"} else if t<88 {"20s"} else {"×60"}))
+            s.push(center(414,36,if t<48 {red} else {mint},if t<48 {"WORK"} else if t<88 {"REST"} else {"CYCLES"}))
+        } else if f<528 {
+            for j in 0..48 {
+                let x=130+j%12*87
+                let y=161+j/12*105
+                if f-480>=j/2 { s.push(dot(x,y,30,"#213f49"))
+                    s.push("<path transform='translate($x $y)' d='M-14 0L-4 10L16 -12' stroke='$mint' stroke-width='7' fill='none'/>") }
+            }
+            s.push(rule(290,254,700,138,"#10132b"))
+            s.push(center(355,88,white,"625,911 / 625,911"))
+        } else if f<805 {
+            let t=f-583
+            for j in 0..8 { table(mut s,190+j%4*300,232+j/4*245,t,j) }
+            s.push(rule(363,319,554,67,"#10132b"))
+            s.push(center(365,35,white,if t<48 {"DINNER SERVICE"} else if t<132 {"EMPTY ≠ AVAILABLE"} else {"MEMORY HELD FOR REUSE"}))
+        } else if f<1015 {
+            let t=f-805
+            let p=ramp(t,88,46)
+            let n=2276-2156*p/1000
+            s.push(center(167,40,soft,"SYSTEM A    /    EXTRA MEMORY"))
+            s.push(center(314,112,white,"$n KiB"))
+            for i in 0..38 {
+                let x=101+i%19*57
+                let y=373+i/19*65
+                let r=ramp(t,86+(37-i),12)
+                if r<1000 || i<2 {s.push(rule(x,if i<2 {y} else {y-r*y/1000},47,54,if i<2 {mint} else {red}))}
+            }
+            s.push(center(584,43,if p==1000 {mint} else {white},if p==1000 {"94.7% RELEASED"} else {"RETURN UNUSED SPACE"}))
+        } else {
+            let t=f-1015
+            s.push(center(184,41,soft,"ONE HOUR IN BLOOD"))
+            s.push(center(319,90,red,"A jump alone"))
+            s.push(center(423,89,white,"can’t prove a leak."))
+            s.push(rule(228,476,824*ramp(t,3,35)/1000,5,red))
+            if t>34 {s.push(center(554,34,blue,"musubiresearch.com"))}
+        }
+    }
     s.push("</svg>\n")
     s
 }
