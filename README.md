@@ -4,6 +4,8 @@ Open research notes, measurements and films from [Musubi Research](https://musub
 
 ## 01 · One hour in Blood
 
+[Three-minute study with KIN](studies/blood/kin.mp4) · [Chapters, transcript and film source](kin-film/README.md)
+
 [![One hour in Blood. Two Linux systems, the same workload.](studies/blood/poster.webp)](studies/blood/blood.mp4)
 
 [Watch the 48-second narrated film](studies/blood/blood.mp4) · [Read the study](studies/blood/README.md) · [Explore 24 projects](studies/blood/ecosystem.md)

@@ -1,0 +1,235 @@
+namespace film
+
+fn label(x: u64, y: u64, size: u64, color: str, words: str) -> str {
+    "<text x='$x' y='$y' fill='$color' font-size='$size'>$words</text>"
+}
+
+fn rule(x: u64, y: u64, width: u64, height: u64, color: str) -> str {
+    "<rect x='$x' y='$y' width='$width' height='$height' rx='4' fill='$color'/>"
+}
+
+// Smoothstep in thousandths. Clamp before subtracting or multiplying.
+fn ramp(t: u64, start: u64, duration: u64) -> u64 {
+    if t <= start { return 0 }
+    if t >= start + duration { return 1000 }
+    let z = (t - start) * 1000 / duration
+    z * z * (3000 - 2 * z) / 1000000
+}
+
+fn trace(values: Vec<u64>, count: u64, ink: str) -> str {
+    let pts = ""
+    let x: u64 = 0
+    let y: u64 = 0
+    for i in 0..count {
+        x = 164 + i * 17
+        y = 528 - (values[i] - values[0]) / 8
+        pts.push("$x,$y ")
+    }
+    "<polyline points='$pts' stroke='$ink' fill='none' stroke-width='5' stroke-linejoin='round'/><circle cx='$x' cy='$y' r='8' fill='$ink'/>"
+}
+
+fn center(y:u64, size:u64, ink:str, words:str) -> str {
+    "<text x='640' y='$y' text-anchor='middle' font-size='$size' fill='$ink'>$words</text>"
+}
+
+fn dot(x:u64,y:u64,r:u64,c:str) -> str {
+    "<circle cx='$x' cy='$y' r='$r' fill='$c'/>"
+}
+
+fn panel(x:u64,y:u64,w:u64,h:u64) -> str {
+    "<rect x='$x' y='$y' width='$w' height='$h' rx='22' fill='#1a2041' stroke='#323c64' stroke-width='2'/>"
+}
+fn frame(f:u64,a:Vec<u64>,b:Vec<u64>,times:Vec<u64>) -> str {
+    let k=f/480
+    let t=f%480
+    let red="#ff7965"
+    let mint="#73e5c1"
+    let blue="#87caff"
+    let white="#fffaf1"
+    let grey="#b3c1dd"
+    let gold="#ffd381"
+    let dark="#10132B"
+    let s="<svg xmlns='http://www.w3.org/2000/svg' width='1280' height='720' font-family='Liberation Sans' font-weight='bold'><rect width='1280' height='720' fill='#10132B'/>"
+    if f<98 {
+        let p=ramp(f,2,22)-ramp(f,85,13)
+        s.push("<g opacity='${p/1000}.${p%1000/100}'><!--mark-->")
+        if f>32 {s.push(center(438+22-ramp(f,32,16)*22/1000,41,white,"MUSUBI RESEARCH"))}
+        if f>56 {s.push(center(500,21,grey,"open-source AI agent research"))}
+        s.push("</g>")
+    } else {
+        s.push("<!--badge-->")
+        s.push(label(109,61,22,grey,"MUSUBI RESEARCH     /     ONE HOUR IN BLOOD"))
+        s.push(label(1040,61,22,mint,"KIN    •    0${k+1} / 09"))
+        s.push(rule(70,91,1140,3,"#303858"))
+        s.push(rule(70,91,1140*f/4320,3,red))
+        let p=if k==0 {1000} else {ramp(t,0,10)}
+        s.push("<g transform='translate(0 ${20-p/50})'>")
+        if (k==0 && t<211) || k==4 {
+            let n=if k==0 {40+20*ramp(t,98,62)/1000} else {1+59*ramp(t,10,251)/1000}
+            s.push(center(161,47,white,if k==0 {"Would you call this a leak?"} else {"Idle memory above the first reading"}))
+            for j in 0..4 {
+                s.push(rule(164,528-j*90,1004,2,"#363e62"))
+                s.push(label(75,536-j*90,21,grey,"${720*j}"))
+            }
+            s.push(label(165,216,22,grey,"KiB"))
+            s.push(trace(b,n,blue))
+            s.push(trace(a,n,red))
+            if n>=43 {
+                s.push("<path d='M878 242V528' stroke='#f1a899' stroke-dasharray='5 7' stroke-width='2'/>")
+                s.push(dot(878,242,9,red))
+                s.push(label(500,295,30,red,"A   +2,288 KiB at 43"))
+                s.push(label(897,357,25,grey,"Minute 43"))
+            }
+            s.push(label(165,574,24,blue,if n==60 {"B   +28 KiB at 60"} else {"System B"}))
+            s.push(label(952,574,24,grey,"Minute $n / 60"))
+        } else if k==0 {
+            s.push(center(184,26,grey,"A MUSUBI RESEARCH FIELD STUDY"))
+            s.push(center(306,94,white,"One hour in Blood"))
+            for j in 0..40 {
+                let h=8+(j*17+t/2)%34
+                s.push(rule(294+j*18,390-h,9,2*h,if j%3==0 {red} else {blue}))
+            }
+            s.push(center(510,39,mint,"KIN   /   Research narrator"))
+            s.push(center(562,24,grey,"Synthetic voice     •     Linux x86-64     •     Blood 0.0.28"))
+        } else if k==1 {
+            s.push(center(163,50,white,"One batch, sixteen calls"))
+            for i in 0..2 {
+                let x=90+i*565
+                let c=if i==0 {red} else {blue}
+                s.push(panel(x,206,535,310))
+                s.push(label(x+32,260,32,c,if i==0 {"SYSTEM A"} else {"SYSTEM B"}))
+                for j in 0..2 {
+                    s.push(label(x+33,330+j*85,23,grey,"Worker ${j+1}"))
+                    for m in 0..8 {
+                        let z=(t+64-m*6-j*3)%64
+                        s.push(rule(x+164+m*42,298+j*85,32,41,if z<11 {white} else if z<47 {c} else {"#373f64"}))
+                    }
+                }
+            }
+            s.push(center(577,31,if t>340 {mint} else {grey},if t>340 {"Check the sum against the expected result"} else {"Two workers on two physical cores per system"}))
+        } else if k==2 {
+            s.push(center(164,47,white,"Inside a single minute"))
+            let sec=60*t/480
+            for j in 0..6 {
+                let x=94+j*184
+                let c=if j>=4 {mint} else if j%2==0 {red} else {blue}
+                s.push(panel(x,236,169,200))
+                s.push(rule(x,411,169*ramp(t,j*80,80)/1000,12,c))
+                s.push(label(x+20,286,24,grey,"${j*10}–${j*10+10} s"))
+                s.push(label(x+17,368,32,c,if j>=4 {"Rest"} else if j%2==0 {"4,096"} else {"262,144"}))
+            }
+            s.push(rule(94+1090*t/480,449,5,24,white))
+            s.push(center(507,29,grey,"Integers per call    /    40 s active    +    20 s idle"))
+            s.push(center(567,31,gold,if sec>44 {"Sample after rest    ×    60 cycles"} else {"Next minute starts with the other size"}))
+        } else if k==3 {
+            if t<213 {
+                s.push(center(182,35,mint,"ALL CHECKED SUMS MATCHED"))
+                s.push(center(328,116,white,"625,911"))
+                s.push(label(154,429,30,red,"A   322,349"))
+                s.push(label(154,507,30,blue,"B   303,562"))
+                s.push(rule(388,398,717*ramp(t,0,78)/1000,37,red))
+                s.push(rule(388,476,675*ramp(t,8,78)/1000,37,blue))
+            } else {
+                s.push(center(167,47,white,"What exactly did we measure?"))
+                s.push(panel(116,216,1048,311))
+                s.push(center(271,30,grey,"RESIDENT MEMORY   /   ENTIRE PROCESS"))
+                for j in 0..3 {
+                    let x=150+j*337
+                    let c=if j==0 {red} else if j==1 {blue} else {mint}
+                    s.push(rule(x,318,304,142,c))
+                    s.push(label(x+34,401,31,dark,if j==0 {"Blood library"} else if j==1 {"Python harness"} else {"Other libraries"}))
+                }
+                s.push(center(576,24,grey,"Conceptual diagram    •    Component sizes unknown"))
+            }
+        } else if k==5 {
+            s.push(center(166,46,white,if t<250 {"Returned books can be borrowed again"} else {"An allocator can reuse nearby space"}))
+            s.push(panel(85,210,465,319))
+            s.push(panel(728,210,465,319))
+            s.push(label(124,262,27,grey,if t<250 {"RETURN CART"} else {"REUSABLE BLOCKS"}))
+            s.push(label(763,262,27,grey,if t<250 {"LIBRARY SHELVES"} else {"OPERATING SYSTEM"}))
+            for j in 0..2 {
+                for i in 0..8 {
+                    let c=if i%3==0 {red} else if i%3==1 {gold} else {blue}
+                    let h=if t<250 {107+i*23%59} else {123}
+                    let x=128+j*643+i*48
+                    let y=462-h
+                    let shift=if j==0 {98-98*ramp(t,i*10,31)/1000} else {0}
+                    if j==0 && t>360+i*10 {s.push(rule(x,y,38,h,mint))} else if j==0 || i>3 {
+                        s.push(rule(x,y-shift,38,h,c))
+                        s.push(rule(x+6,y+14-shift,26,5,dark))
+                        s.push(rule(x+6,y+22-shift,26,3,dark))
+                    }
+                }
+                s.push(rule(115+j*643,465,407,12,grey))
+            }
+            s.push(center(580,29,mint,if t<250 {"Available now, even before reshelving"} else {"Free for reuse inside the process"}))
+        } else if k==6 {
+            let z=ramp(t,130,100)
+            let n=2276-2156*z/1000
+            s.push(center(169,45,white,"System A   /   after the hour"))
+            s.push(label(104,247,28,grey,"Extra memory before trim"))
+            s.push(rule(104,267,1060,50,red))
+            s.push(label(939,302,28,dark,"2,276 KiB"))
+            s.push(label(104,391,28,grey,"Remaining above first rest"))
+            s.push(rule(104,410,1060*n/2276,50,mint))
+            if z==1000 {s.push(label(184,446,30,mint,"120 KiB"))}
+            s.push(center(557,40,gold,if t<248 {"One request to release unused space"} else {"2,156 ÷ 2,276   =   94.7% returned"}))
+        } else if k==7 {
+            if t<230 {
+                s.push(center(162,47,white,"Four workers, fewer cores"))
+                for j in 0..2 {
+                    let y=228+174*j
+                    s.push(label(100,y+64,29,grey,if j==0 {"4 cores"} else {"2 cores"}))
+                    for i in 0..4 {
+                        let x=293+i*214
+                        if j==0 || i%2==0 {s.push(panel(x,y,if j==0 {195} else {409},121))}
+                        s.push(dot(x+94,y+60,37,if j==0 {mint} else if (t/20+i)%2==0 {red} else {"#475077"}))
+                        s.push(label(x+83,y+71,32,dark,"${i+1}"))
+                    }
+                }
+                s.push(center(587,25,grey,"Illustration    /    64 calls of 262,144 integers each"))
+            } else {
+                s.push(center(158,46,white,"Every paired round took longer"))
+                s.push(center(207,23,grey,"Extra time on two cores compared with four"))
+                for j in 1..=2 {s.push(rule(90,490-j*83,1090,2,"#474f71"))
+                    s.push(label(20,496-j*83,21,grey,"${j*50}%"))}
+                for i in 0..32 {
+                    let x=95+i*34
+                    let h=times[i]*ramp(t,230+3*i,31)/1200
+                    s.push(rule(x,490-h,26,h,if i<16 {red} else {blue}))
+                }
+                s.push(rule(90,491,1090,2,grey))
+                s.push(label(107,550,29,red,"A     +79.1% median"))
+                s.push(label(681,550,29,blue,"B     +66.9% median"))
+            }
+        } else {
+            s.push(center(164,48,white,"How to test the next jump"))
+            for i in 0..3 {
+                let x=100+70-70*ramp(t,0+i*124,22)/1000
+                let y=218+i*124
+                if t>=i*124 {
+                    s.push(panel(x,y,1050,100))
+                    s.push(dot(x+60,y+50,29,if i==2 {gold} else {mint}))
+                    s.push(label(x+52,y+59,26,dark,"${i+1}"))
+                    s.push(label(x+119,y+61,32,white,if i==0 {"Check the available cores."} else if i==1 {"Measure after rest, then after a trim."} else {"Repeat with the Python harness alone."}))
+                }
+            }
+        }
+        s.push("</g>")
+    }
+    s.push("</svg>\n")
+    s
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let a: Vec<u64> = [26512, 26516, 26520, 26524, 26524, 26524, 26524, 26524, 26524, 26524, 26524, 26524, 26524, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26528, 26532, 26532, 26532, 28800, 28800, 28800, 28800, 28800, 28788, 28788, 28788, 28788, 28788, 28788, 28788, 28788, 28788, 28788, 28788, 28788, 28788]
+    let b: Vec<u64> = [26872, 26880, 26884, 26888, 26892, 26892, 26892, 26892, 26892, 26896, 26896, 26896, 26896, 26896, 26896, 26896, 26896, 26896, 26896, 26896, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900, 26900]
+    let times: Vec<u64> = [100, 151, 168, 142, 143, 150, 219, 271, 169, 110, 116, 203, 165, 92, 198, 165, 30, 187, 146, 27, 132, 147, 136, 68, 255, 124, 102, 180, 84, 120, 231, 175]
+    for f in 0..4320 { std.sys.Stdio.write_out(frame(f,a,b,times))? }
+}
+
+test "clamped animation" {
+    assert ramp(0,10,20) == 0
+    assert ramp(20,10,20) == 500
+    assert ramp(40,10,20) == 1000
+}

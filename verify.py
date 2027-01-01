@@ -30,3 +30,11 @@ for key, batches, growth, slowdown in [('A',322349,2276,79.1), ('B',303562,28,66
     assert min(deltas) > 0 and round(median(deltas),1) == slowdown
     print(key, batches, growth, slowdown)
 assert total == 625911
+
+extended = Path('kin-film/main.blood').read_text()
+for key in 'AB':
+    observations = [int(r['idle_rss_kib']) for r in minutes if r['system']==key]
+    assert f'let {key.lower()}: Vec<u64> = {observations}' in extended
+bars = [round(200*(float(r['two_cores_ms'])/float(r['four_cores_ms'])-1)) for r in pairs]
+assert f'let times: Vec<u64> = {bars}' in extended
+assert round(100*2156/2276,1)==94.7

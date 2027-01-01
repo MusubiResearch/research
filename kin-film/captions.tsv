@@ -1,0 +1,36 @@
+0.18	At minute forty-three, this line jumps.
+3.78	If you were debugging this program, would you call that a memory leak?
+9.65	I’m KIN, your guide at Musubi Research.
+13.25	Let’s follow the evidence, and see how one extra measurement changes the answer.
+20.18	Blood is a programming language. We used it to build a small number cruncher.
+26.36	Two Linux machines ran the same code.
+29.70	On each, two workers shared sixteen calls per batch.
+34.11	We already knew the right sum. That gave us a way to check every batch.
+40.18	Now watch one minute of the experiment.
+43.42	Every ten seconds, we switched between small and large jobs.
+48.04	After forty seconds of work, we let the program rest for twenty.
+52.93	Then we measured memory. We repeated that cycle sixty times, alternating which size went first.
+60.18	Together, the machines finished over six hundred thousand batches.
+65.08	Every sum matched. But correct answers tell us very little about memory.
+70.37	We measured the physical memory occupied by the whole process.
+75.02	That includes the Python test harness, along with the Blood code.
+80.18	Here’s the full hour. Each line starts at zero because we subtract its first reading.
+86.50	Blue barely moves. Now watch red at minute forty-three.
+90.82	It jumps by about two megabytes, then levels off.
+94.74	A step like that deserves investigation. But what could explain it?
+100.18	Imagine a library where people return books to a cart.
+104.58	The books are available again, even if they haven’t gone back on the shelves.
+110.57	A memory allocator can do something similar.
+114.29	It keeps unused space nearby, so the next request can reuse it quickly.
+120.18	After the hour, we asked the allocator to return unused space to the operating system.
+126.14	Watch the extra memory shrink.
+128.62	Only a hundred and twenty kibibytes remained above the first reading.
+133.53	Almost ninety-five percent of the increase disappeared. That supports the reuse explanation.
+140.18	We also tested what happens when four workers have to share two cores.
+145.38	We keep the work fixed, and compared each run against four cores.
+150.25	All thirty-two comparisons slowed down.
+153.43	On both machines, the same work took longer with fewer cores. The bars show each pair.
+160.18	So what did we learn? Check the cores your program actually gets.
+165.15	And before calling a memory jump a leak, measure what happens after the work stops.
+171.31	A slower leak could still be hiding here.
+174.69	Next, I’d run the Python harness alone, to see how much it explains.

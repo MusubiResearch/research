@@ -1,6 +1,6 @@
 # One hour in Blood
 
-Musubi Research · 1 January 2027 · [Film](blood.mp4) · [Application survey](ecosystem.md)
+Musubi Research · 1 January 2027 · [Three minutes with KIN](kin.mp4) · [48-second film](blood.mp4) · [Application survey](ecosystem.md)
 
 What stays in memory when a program stops working between bursts? Two Linux x86-64 systems ran the same Blood 0.0.28 release library from a Python harness. Each used two workers on two distinct physical cores. We sampled the whole process at rest.
 
